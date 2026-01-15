@@ -1,73 +1,73 @@
-# React + TypeScript + Vite
+# Speed Reader
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A minimalist speed reading application that displays text one word at a time at a configurable rate. Each word features a red-highlighted anchor character (Optimal Recognition Point) to facilitate rapid recognition without eye movement.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Paste and Go**: Simply paste your text and start reading
+- **Adjustable Speed**: Control reading speed from 100 to 1000 WPM
+- **Optimal Recognition Point (ORP)**: Red-highlighted anchor character in each word for easier recognition
+- **Playback Controls**: Play, pause, stop, skip forward/backward
+- **Progress Tracking**: Visual progress bar and word counter
+- **Keyboard Shortcuts**: Full keyboard support for efficient control
+- **Clean Design**: Minimalist, distraction-free interface built with Tailwind CSS
 
-## React Compiler
+## How It Works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The app uses the Optimal Recognition Point (ORP) algorithm to highlight a specific character in each word based on word length:
 
-## Expanding the ESLint configuration
+- Words 1-2 characters: highlight 1st character
+- Words 3-5 characters: highlight 2nd character
+- Words 6-9 characters: highlight 3rd character
+- Words 10-13 characters: highlight 4th character
+- Words 14+ characters: highlight 5th character
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+This red anchor helps your eyes stay fixed on one position, allowing you to read faster without moving your eyes.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Getting Started
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Prerequisites
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js (v18 or higher recommended)
+- pnpm (or npm/yarn)
+
+### Installation
+
+```bash
+# Install dependencies
+pnpm install
+
+# Start development server
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The app will be available at `http://localhost:5173/`
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Building for Production
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm build
+pnpm preview
 ```
+
+## Usage
+
+1. Paste or type your text in the input area
+2. Select your desired reading speed (default: 300 WPM)
+3. Click "Start Reading" or press Enter
+4. Use controls or keyboard shortcuts to manage playback
+
+### Keyboard Shortcuts
+
+- **Space**: Play/Pause
+- **Escape**: Stop and return to setup
+- **← →**: Skip backward/forward 10 words
+- **↑ ↓**: Increase/decrease speed by 50 WPM
+
+## Tech Stack
+
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS 4
+- Lucide React (icons)
