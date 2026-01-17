@@ -51,7 +51,8 @@ function App() {
       .trim()
       .split(/\s+/)
       .flatMap(word => word.split('-'))
-      .map(word => word.replace(/[.,!?;:'"()[\]<>]/g, '').toLowerCase())
+      .map(word => word.replace(/[.,!?;:'"()[\]<>{}=#]/g, '').toLowerCase())
+      .map(word => word.replace(/[/]/g, ' '))
       .filter(word => /[a-z0-9]/.test(word))
   }
 
