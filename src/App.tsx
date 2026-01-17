@@ -226,16 +226,16 @@ function App() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste your text here..."
-              className="w-full h-64 p-4 rounded-lg border bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full h-64 p-6 rounded-xl border-2 border-border/50 bg-card/50 backdrop-blur-sm resize-none focus:outline-none focus:border-primary/30 focus:ring-4 focus:ring-primary/10 focus:bg-card transition-all duration-200 placeholder:text-muted-foreground/40"
             />
 
-            <div className="space-y-4 p-6 rounded-lg border bg-card">
-              <div className="space-y-3">
+            <div className="space-y-6 p-8 rounded-xl border-2 border-border/50 bg-card/50 backdrop-blur-sm">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium">
+                  <label className="text-sm font-medium text-muted-foreground">
                     Words Per Minute
                   </label>
-                  <span className="text-2xl font-bold">{wpm}</span>
+                  <span className="text-3xl font-bold">{wpm}</span>
                 </div>
 
                 <input
@@ -245,17 +245,17 @@ function App() {
                   step="10"
                   value={wpm}
                   onChange={(e) => setWpm(Number(e.target.value))}
-                  className="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
+                  className="w-full h-2.5 bg-secondary rounded-full appearance-none cursor-pointer accent-primary [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-foreground [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110"
                 />
 
-                <div className="flex gap-2 justify-center">
+                <div className="flex gap-2 justify-center flex-wrap">
                   {[200, 300, 400, 500, 600, 800].map((speed) => (
                     <button
                       key={speed}
                       onClick={() => setWpm(speed)}
-                      className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                         wpm === speed
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'bg-foreground text-background'
                           : 'bg-secondary hover:bg-secondary/80'
                       }`}
                     >
@@ -268,7 +268,7 @@ function App() {
               <button
                 onClick={startReading}
                 disabled={!text.trim()}
-                className="w-full py-3 px-6 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+                className="w-full py-4 px-6 bg-foreground text-background rounded-xl font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
               >
                 Start Reading
               </button>
