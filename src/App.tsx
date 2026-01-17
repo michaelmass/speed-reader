@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Play, Pause, Square, SkipBack, SkipForward, Moon, Sun } from 'lucide-react'
-import './App.css'
 
-// Calculate Optimal Recognition Point (ORP) for a word
 function calculateORP(word: string): number {
   const length = word.length
   if (length <= 2) return 0
@@ -12,7 +10,6 @@ function calculateORP(word: string): number {
   return 4
 }
 
-// Split word into three parts: before ORP, ORP character, after ORP
 function splitWord(word: string): { before: string; orp: string; after: string } {
   const orpIndex = calculateORP(word)
   return {
@@ -36,7 +33,6 @@ function App() {
   })
   const intervalRef = useRef<number | null>(null)
 
-  // Apply theme to document
   useEffect(() => {
     if (theme === 'dark') {
       document.documentElement.classList.add('dark')
@@ -46,22 +42,19 @@ function App() {
     localStorage.setItem('theme', theme)
   }, [theme])
 
-  // Toggle theme
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light')
   }
 
-  // Parse text into words, remove punctuation, and convert to lowercase
   const parseText = (inputText: string) => {
     return inputText
       .trim()
       .split(/\s+/)
-      .flatMap(word => word.split('-')) // Split hyphenated words
-      .map(word => word.replace(/[.,!?;:'"]/g, '').toLowerCase()) // Remove punctuation and lowercase
-      .filter(word => /[a-z0-9]/.test(word)) // Keep words that contain at least one letter or number
+      .flatMap(word => word.split('-'))
+      .map(word => word.replace(/[.,!?;:'"()[\]<>]/g, '').toLowerCase())
+      .filter(word => /[a-z0-9]/.test(word))
   }
 
-  // Start reading
   const startReading = () => {
     const parsedWords = parseText(text)
     if (parsedWords.length === 0) return
@@ -70,25 +63,23 @@ function App() {
     setCurrentIndex(0)
     setScreen('reading')
     setIsPlaying(true)
-    setIsInitialStart(true) // Mark this as initial start for delay
+    setIsInitialStart(true)
   }
 
-  // Toggle play/pause
   const togglePlayPause = useCallback(() => {
     setIsPlaying(prev => {
-      // If we're about to play and we're at the end, restart from beginning
       if (!prev && currentIndex >= words.length - 1) {
         setCurrentIndex(0)
       }
-      // If pausing, clear initial start flag
+
       if (prev) {
         setIsInitialStart(false)
       }
+
       return !prev
     })
   }, [currentIndex, words.length])
 
-  // Stop and return to setup
   const stopReading = useCallback(() => {
     setIsPlaying(false)
     setCurrentIndex(0)
@@ -100,7 +91,6 @@ function App() {
     }
   }, [])
 
-  // Skip forward/backward
   const skip = useCallback((direction: 'forward' | 'backward') => {
     setCurrentIndex(prev => {
       const newIndex = direction === 'forward' ? prev + 10 : prev - 10
@@ -108,21 +98,14 @@ function App() {
     })
   }, [words.length])
 
-  // Adjust speed
   const adjustSpeed = useCallback((amount: number) => {
     setWpm(prev => Math.max(100, Math.min(1000, prev + amount)))
   }, [])
 
-  // Calculate display time for a word based on its length
   const getWordDelay = useCallback((word: string, baseWpm: number) => {
-    const baseTime = 60000 / baseWpm // Base milliseconds per word
+    const baseTime = 60000 / baseWpm
     const wordLength = word.length
 
-    // Adjust time based on word length
-    // Short words (1-3 chars): 0.8x speed
-    // Medium words (4-8 chars): 1.0x speed
-    // Long words (9-13 chars): 1.2x speed
-    // Very long words (14+ chars): 1.4x speed
     let multiplier = 1.0
     if (wordLength <= 3) {
       multiplier = 0.8
@@ -135,7 +118,6 @@ function App() {
     return baseTime * multiplier
   }, [])
 
-  // Playback engine with dynamic timing
   useEffect(() => {
     if (!isPlaying || screen !== 'reading') {
       if (intervalRef.current) {
@@ -151,9 +133,8 @@ function App() {
 
       let delay = getWordDelay(currentWord, wpm)
 
-      // Add extra delay only on initial "Start Reading" button press
       if (currentIndex === 0 && isInitialStart) {
-        delay += 500 // Add 0.5 seconds for the first word
+        delay += 500
       }
 
       intervalRef.current = window.setTimeout(() => {
@@ -165,7 +146,7 @@ function App() {
           }
           return prev + 1
         })
-        // Clear the initial start flag after first word advances
+
         if (currentIndex === 0) {
           setIsInitialStart(false)
         }
@@ -182,7 +163,6 @@ function App() {
     }
   }, [isPlaying, wpm, words, currentIndex, screen, getWordDelay, isInitialStart])
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (screen === 'reading') {
@@ -217,7 +197,6 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
-      {/* Theme Toggle */}
       <button
         onClick={toggleTheme}
         className="fixed top-4 right-4 p-2 rounded-lg hover:bg-secondary transition-colors"
@@ -295,7 +274,6 @@ function App() {
         </div>
       ) : (
         <div className="w-full max-w-4xl space-y-8 animate-in fade-in duration-300">
-          {/* Back button */}
           <button
             onClick={stopReading}
             className="fixed top-4 left-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -303,19 +281,13 @@ function App() {
             ← Back
           </button>
 
-          {/* Word Display */}
           <div className="flex items-center justify-center min-h-75 relative py-16">
-            {/* Horizontal guide lines - top */}
             <div className="absolute left-0 right-0 top-8 h-1 bg-border/40"></div>
-            {/* Horizontal guide lines - bottom */}
             <div className="absolute left-0 right-0 bottom-8 h-1 bg-border/40"></div>
 
-            {/* Vertical guide line aligned with ORP - top segment */}
             <div className="absolute left-1/2 top-8 w-1 h-12 bg-border/40 -translate-x-1/2"></div>
-            {/* Vertical guide line aligned with ORP - bottom segment */}
             <div className="absolute left-1/2 bottom-8 w-1 h-12 bg-border/40 -translate-x-1/2"></div>
 
-            {/* WPM indicator during playback */}
             <div className={`absolute bottom-10 right-4 text-xs text-muted-foreground/50 transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0'}`}>
               <span>{wpm} wpm</span>
             </div>
@@ -327,7 +299,6 @@ function App() {
             </div>
           </div>
 
-          {/* Progress Bar */}
           <div className={`transition-opacity duration-300 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}>
             <div className="space-y-2">
               <div className="h-2 bg-secondary rounded-full overflow-hidden">
@@ -345,7 +316,6 @@ function App() {
             </div>
           </div>
 
-          {/* Controls */}
           <div className={`flex items-center justify-center gap-4 transition-opacity duration-300 ${isPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
             <button
               onClick={() => skip('backward')}
@@ -402,7 +372,6 @@ function App() {
             </div>
           </div>
 
-          {/* Keyboard shortcuts hint */}
           <div className={`text-center text-sm text-muted-foreground transition-opacity duration-300 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}>
             <p>Space: Play/Pause • ← →: Skip • ↑ ↓: Speed • Esc: Stop</p>
           </div>
