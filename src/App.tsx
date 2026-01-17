@@ -213,8 +213,10 @@ function App() {
       {screen === 'setup' ? (
         <div className="w-full max-w-2xl space-y-6 animate-in fade-in duration-300">
           <div className="text-center space-y-2">
-            <h1 className="text-5xl font-bold tracking-tight">Speed Reader</h1>
-            <p className="text-muted-foreground text-lg">
+            <h1 className="text-6xl font-bold tracking-tight bg-gradient-to-br from-foreground via-primary/90 to-blue-500/70 bg-clip-text text-transparent animate-in fade-in slide-in-from-top-4 duration-700">
+              Speed Reader
+            </h1>
+            <p className="text-muted-foreground text-lg animate-in fade-in slide-in-from-bottom-2 duration-700 delay-150">
               Read faster without moving your eyes
             </p>
           </div>
