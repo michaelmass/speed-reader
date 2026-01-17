@@ -231,6 +231,7 @@ function App() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste your text here..."
+              autoFocus
               className="w-full h-64 p-6 rounded-xl border-2 border-border/50 bg-card/50 backdrop-blur-sm resize-none focus:outline-none focus:border-primary/30 focus:ring-4 focus:ring-primary/10 focus:bg-card transition-all duration-200 placeholder:text-muted-foreground/40"
             />
 
