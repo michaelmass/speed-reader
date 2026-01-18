@@ -11,17 +11,23 @@ function calculateORP(word: string): number {
 }
 
 function splitWord(word: string): { before: string; orp: string; after: string } {
-  const orpIndex = calculateORP(word)
+  const hasPeriod = word.endsWith('.')
+  const wordWithoutPeriod = hasPeriod ? word.slice(0, -1) : word
+  const orpIndex = calculateORP(wordWithoutPeriod)
   return {
-    before: word.slice(0, orpIndex),
-    orp: word[orpIndex] || '',
-    after: word.slice(orpIndex + 1),
+    before: wordWithoutPeriod.slice(0, orpIndex),
+    orp: wordWithoutPeriod[orpIndex] || '',
+    after: wordWithoutPeriod.slice(orpIndex + 1) + (hasPeriod ? '.' : ''),
   }
 }
 
 function App() {
   const [screen, setScreen] = useState<'setup' | 'reading'>('setup')
-  const [text, setText] = useState('')
+  const [text, setText] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    const textParam = params.get('text')
+    return textParam ? decodeURIComponent(textParam) : ''
+  })
   const [wpm, setWpm] = useState(300)
   const [words, setWords] = useState<string[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -29,7 +35,13 @@ function App() {
   const [isInitialStart, setIsInitialStart] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('theme')
-    return (saved as 'light' | 'dark') || 'light'
+    if (saved) return saved as 'light' | 'dark'
+
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark'
+    }
+
+    return 'light'
   })
   const intervalRef = useRef<number | null>(null)
 
@@ -42,6 +54,23 @@ function App() {
     localStorage.setItem('theme', theme)
   }, [theme])
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const shouldAutoStart = params.get('autoStart') === 'true' || params.get('start') === 'true'
+
+    if (shouldAutoStart && text.trim()) {
+      const parsedWords = parseText(text)
+      if (parsedWords.length > 0) {
+        setWords(parsedWords)
+        setCurrentIndex(0)
+        setScreen('reading')
+        setIsPlaying(true)
+        setIsInitialStart(true)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light')
   }
@@ -51,9 +80,9 @@ function App() {
       .trim()
       .split(/\s+/)
       .flatMap(word => word.split('-'))
-      .map(word => word.replace(/[.,!?;:'"()[\]<>{}=#]/g, '').toLowerCase())
+      .map(word =>  word.replace(/[“”,!?;:'"()[\]<>{}=#]/g, '').toLowerCase())
       .map(word => word.replace(/[/]/g, ' '))
-      .filter(word => /[a-z0-9]/.test(word))
+      .filter(word => /[a-z0-9.]/.test(word))
   }
 
   const startReading = () => {
@@ -105,7 +134,8 @@ function App() {
 
   const getWordDelay = useCallback((word: string, baseWpm: number) => {
     const baseTime = 60000 / baseWpm
-    const wordLength = word.length
+    const hasPeriod = word.endsWith('.')
+    const wordLength = hasPeriod ? word.length - 1 : word.length
 
     let multiplier = 1.0
     if (wordLength <= 3) {
@@ -116,7 +146,8 @@ function App() {
       multiplier = 1.2
     }
 
-    return baseTime * multiplier
+    const delay = baseTime * multiplier
+    return hasPeriod ? delay + 400 : delay
   }, [])
 
   useEffect(() => {
