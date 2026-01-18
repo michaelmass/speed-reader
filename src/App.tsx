@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Play, Pause, Square, SkipBack, SkipForward, Moon, Sun, Github } from 'lucide-react'
+import { Play, Pause, Square, SkipBack, SkipForward, Moon, Sun, Github, Sparkles } from 'lucide-react'
 
 function calculateORP(word: string): number {
   const length = word.length
@@ -428,6 +428,20 @@ function App() {
           </div>
         </div>
       )}
+
+      <div className="fixed bottom-4 left-0 right-0 text-center text-sm text-muted-foreground/60">
+        <span className="inline-flex items-center gap-1">
+          Made with <Sparkles className="w-4 h-4 text-purple-400" /> by{' '}
+          <a
+            href="https://michaelmasson.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-muted-foreground transition-colors underline decoration-dotted"
+          >
+            Michael Masson
+          </a>
+        </span>
+      </div>
     </div>
   )
 }
