@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Play, Pause, Square, SkipBack, SkipForward, Moon, Sun, Github, Sparkles } from 'lucide-react'
+import { Play, Pause, Square, SkipBack, SkipForward, Moon, Sun, Github, Sparkles, Twitter, Share } from 'lucide-react'
+import { APP_URL } from '@/const'
 
 function calculateORP(word: string): number {
   const length = word.length
@@ -147,7 +148,7 @@ function App() {
     }
 
     const delay = baseTime * multiplier
-    return hasPeriod ? delay + 400 : delay
+    return hasPeriod ? delay + (baseTime * 2) : delay
   }, [])
 
   useEffect(() => {
@@ -230,6 +231,15 @@ function App() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-between p-3 sm:p-4 md:p-6 relative flex-col">
       <div className='fixed top-2 sm:top-4 right-2 sm:right-4 p-1 sm:p-2 flex gap-0.5 sm:gap-1'>
+        <a
+          href={`https://x.com/intent/tweet?text=${encodeURIComponent('Check out Speed Reader - Read faster without moving your eyes!\n')}&url=${encodeURIComponent(APP_URL)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="p-1.5 sm:p-2 rounded-lg hover:bg-secondary transition-colors"
+          title="Share on X"
+        >
+          <Share className="w-4 h-4 sm:w-5 sm:h-5" />
+        </a>
         <a
           href="https://github.com/michaelmass/speed-reader"
           target="_blank"
